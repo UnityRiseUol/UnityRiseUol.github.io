@@ -111,3 +111,23 @@
   color: var(--accent);
   font-weight: bold;
 }
+/* 26/27 MACH-X (left) and NRC (right): side by side on wide screens only.
+   On narrower screens they stack (MACH-X first) and look like the other seasons. */
+@media (min-width: 1300px) {
+  .team-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px;
+    align-items: start;
+    width: 100vw;
+    position: relative;
+    left: 50%;
+    margin-left: -50vw;
+    padding: 0 clamp(20px, 4vw, 60px);
+    box-sizing: border-box;
+  }
+}
+
+html, body {
+  overflow-x: clip;
+}

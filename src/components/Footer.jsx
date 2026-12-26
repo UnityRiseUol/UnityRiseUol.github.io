@@ -96,6 +96,8 @@ function Footer() {
             © {currentYear} Unity Rise - University of Liverpool Rocket Team. All rights reserved.
           </p>
           <div className="footer-links">
+            <a href="#">LPL</a>
+            <span>•</span>
             <a href="#">Privacy Policy</a>
             <span>•</span>
             <a href="#">Terms of Service</a>

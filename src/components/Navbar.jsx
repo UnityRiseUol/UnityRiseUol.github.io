@@ -1,6 +1,16 @@
 import './Navbar.css'
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { Link } from 'react-router-dom';
+
+const NAV_LINKS = [
+  { to: '/about', label: 'About' },
+  { to: '/projects', label: 'Projects' },
+  { to: '/missions', label: 'Missions' },
+  { to: '/blog', label: 'Blog' },
+  { to: '/sponsorships', label: 'Sponsorships' },
+  { to: '/#outreach', label: 'Outreach' },
+  { to: '/#contact', label: 'Contact Us' },
+]
 
 function Navbar() {
   const [isDark, setIsDark] = useState(() => {
@@ -14,7 +24,12 @@ function Navbar() {
     return savedTheme ? savedTheme === 'dark' : prefersDark
   })
   const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [visibleCount, setVisibleCount] = useState(NAV_LINKS.length)
   const navbarRef = useRef(null)
+  const containerRef = useRef(null)
+  const brandRef = useRef(null)
+  const themeRef = useRef(null)
+  const measureRef = useRef(null)
 
   const updateTheme = (dark) => {
     const htmlElement = document.documentElement
@@ -62,15 +77,61 @@ function Navbar() {
 
   useEffect(() => {
     function handleResize() {
-      if (window.innerWidth > 768) {
-        setIsMenuOpen(false)
-      }
+      setIsMenuOpen(false)
     }
 
     window.addEventListener('resize', handleResize)
 
     return () => window.removeEventListener('resize', handleResize)
   }, [])
+
+  // Work out how many links fit inline; the rest live in the hamburger menu.
+  useLayoutEffect(() => {
+    const calc = () => {
+      const container = containerRef.current
+      const measure = measureRef.current
+      if (!container || !measure || !brandRef.current || !themeRef.current) return
+
+      if (window.innerWidth <= 768) {
+        setVisibleCount(0)
+        return
+      }
+
+      const cs = getComputedStyle(container)
+      const inner = container.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
+      const gap = parseFloat(cs.columnGap) || 18
+      const themeW = themeRef.current.offsetWidth + parseFloat(getComputedStyle(themeRef.current).marginLeft || 0)
+      const menuGap = parseFloat(getComputedStyle(measure).columnGap) || 40
+      const widths = Array.from(measure.children).map((li) => li.offsetWidth)
+      const HAMBURGER = 44
+
+      const widthFor = (n) => widths.slice(0, n).reduce((a, b) => a + b, 0) + menuGap * Math.max(n - 1, 0)
+      const avail = inner - brandRef.current.offsetWidth - themeW - gap * 2
+
+      if (widthFor(widths.length) <= avail) {
+        setVisibleCount(widths.length)
+        return
+      }
+
+      const availWithMenu = avail - HAMBURGER - gap
+      let n = widths.length - 1
+      while (n > 0 && widthFor(n) > availWithMenu) n--
+      setVisibleCount(n)
+    }
+
+    calc()
+    const observer = new ResizeObserver(calc)
+    observer.observe(containerRef.current)
+    window.addEventListener('resize', calc)
+    document.fonts?.ready.then(calc)
+
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', calc)
+    }
+  }, [])
+
+  const hasOverflow = visibleCount < NAV_LINKS.length
 
   const toggleTheme = () => {
     const newIsDark = !isDark
@@ -84,9 +145,9 @@ function Navbar() {
   const logoSrc = '/UR_Logo.png';
 
   return (
-    <nav className="navbar" ref={navbarRef}>
-      <div className="navbar-container">
-        <Link to="/" className="navbar-brand" aria-label="Unity Rise home" onClick={closeMenu}>
+    <nav className={`navbar${hasOverflow ? ' nav-overflow' : ''}`} ref={navbarRef}>
+      <div className="navbar-container" ref={containerRef}>
+        <Link to="/" ref={brandRef} className="navbar-brand" aria-label="Unity Rise home" onClick={closeMenu}>
           <img
             src={logoSrc}
             className="navbar-brand-logo"
@@ -107,30 +168,33 @@ function Navbar() {
           <span />
         </button>
 
-        <ul className={`nav-menu ${isMenuOpen ? 'open' : ''}`} id="primary-navigation">
-          <li className="nav-item">
-            <Link to="/about" className="nav-link" onClick={closeMenu}>About</Link>
-          </li>
-          <li className="nav-item">
-            <Link to="/projects" className="nav-link" onClick={closeMenu}>Projects</Link>
-          </li>
-          <li className="nav-item">
-            <Link to="/missions" className="nav-link" onClick={closeMenu}>Missions</Link>
-          </li>
-          <li className="nav-item">
-            <Link to="/blog" className="nav-link" onClick={closeMenu}>Blog</Link>
-          </li>
-          <li className="nav-item">
-            <Link to="/sponsorships" className="nav-link" onClick={closeMenu}>Sponsorships</Link>
-          </li>
-          <li className="nav-item">
-            <Link to="/#outreach" className="nav-link" onClick={closeMenu}>Outreach</Link>
-          </li>
-          <li className="nav-item">
-            <Link to="/#contact" className="nav-link" onClick={closeMenu}>Contact Us</Link>
-          </li>
+        {visibleCount > 0 && (
+          <ul className="nav-menu">
+            {NAV_LINKS.slice(0, visibleCount).map((link) => (
+              <li className="nav-item" key={link.to}>
+                <Link to={link.to} className="nav-link" onClick={closeMenu}>{link.label}</Link>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {/* Invisible copy used only to measure link widths */}
+        <ul className="nav-menu nav-measure" ref={measureRef} aria-hidden="true">
+          {NAV_LINKS.map((link) => (
+            <li className="nav-item" key={link.to}>
+              <span className="nav-link">{link.label}</span>
+            </li>
+          ))}
         </ul>
-        <button type="button" className="theme-toggle" onClick={toggleTheme} aria-label="Toggle dark mode">
+
+        <ul className={`nav-dropdown ${isMenuOpen ? 'open' : ''}`} id="primary-navigation">
+          {NAV_LINKS.map((link) => (
+            <li className="nav-item" key={link.to}>
+              <Link to={link.to} className="nav-link" onClick={closeMenu}>{link.label}</Link>
+            </li>
+          ))}
+        </ul>
+        <button type="button" className="theme-toggle" ref={themeRef} onClick={toggleTheme} aria-label="Toggle dark mode">
           {isDark ? (
             <svg className="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
               <circle cx="12" cy="12" r="5"/>

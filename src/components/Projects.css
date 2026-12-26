@@ -369,3 +369,7 @@
 .lightbox-next {
   right: 20px;
 }
+.project-status.status-green,
+.modal-status.status-green {
+  background: linear-gradient(135deg, #27AE60, #2ECC71);
+}

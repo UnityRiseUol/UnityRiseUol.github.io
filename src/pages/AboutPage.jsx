@@ -11,19 +11,21 @@ const teamSeasons = [
       { name: "Karl King", role: "Launch Vehicle Lead", degree: "MEng Aerospace Engineering", year: "4th Year" },
       { name: "Thiruwaran Kalvin", role: "Avionics Lead", degree: "BSc Computer Science With Artificial Intelligence", year: "3rd Year" },
       { name: "Ben Cooke", role: "CanSat Lead", degree: "BEng Computer Science & Electronic Engineering", year: "3rd Year" },
-      { name: "Matteo Venuti", role: "Avionics Engineer", degree: "MEng Computer Science & Electronic Engineering", year: "4th Year" },
-      { name: "Diptanshu Jain", role: "Avionics Engineer", degree: "BEng Mechatronics & Robotics", year: "3rd Year" },
-      { name: "Matthew Barnes", role: "Aerospace Engineer", degree: "MEng Aerospace Engineering", year: "4th Year" },
-      { name: "Inga Panko", role: "Aerospace Engineer", degree: "MEng Aerospace Engineering", year: "3rd Year" },
       { name: "Travis Totney", role: "Aerospace Engineer", degree: "BEng Aerospace Engineering", year: "3rd Year" },
       { name: "Leah Shibin", role: "Aerospace Engineer", degree: "BEng Aerospace Engineering", year: "3rd Year" },
-      { name: "Muhammad Khan", role: "Aerospace Engineer", degree: "BEng Aerospace Engineering", year: "3rd Year" },
-      { name: "Neelam Dhariwal", role: "Aerospace Engineer", degree: "BEng Mechanical Engineering", year: "3rd Year" }
+      { name: "Matthew Barnes", role: "Aerospace Engineer", degree: "MEng Aerospace Engineering", year: "4th Year" },
+      { name: "Neelam Dhariwal", role: "Aerospace Engineer", degree: "BEng Mechanical Engineering", year: "3rd Year" },
+      { name: "Inga Panko", role: "Aerospace Engineer", degree: "MEng Aerospace Engineering", year: "3rd Year" },
+      { name: "Sergio Caggiano", role: "Aerospace Engineer", degree: "PhD Materials Engineering", year: "1st Year" },
+      { name: "Matteo Venuti", role: "Avionics Engineer", degree: "MEng Computer Science & Electronic Engineering", year: "4th Year" },
+      { name: "Diptanshu Jain", role: "Avionics Engineer", degree: "BEng Mechatronics & Robotics", year: "3rd Year" },
+      { name: "Shahd Hassanein", role: "Cansat Electronics Engineer", degree: "BEng Mechatronics & Robotics", year: "3rd Year" },
+      { name: "Muhammad Khan", role: "Cansat Mechanical Engineer", degree: "BEng Aerospace Engineering", year: "3rd Year" },
     ],
   },
   {
     season: "26/27",
-    competition: "NRC TBC",
+    competition: "NRC",
     image: null,
     members: [
     ],
@@ -67,13 +69,54 @@ const teamSeasons = [
     competition: "NRC",
     image: "/gallery1.jpg",
     members: [
-      { name: "Natasha Cooper", role: "Founder / Team Lead", degree: "MEng Aerospace Engineering", year: "3rd Year" },
+      { name: "Natasha Cooper", role: "Founder / Team Lead", degree: "MEng Mechanical Engineering", year: "3rd Year" },
       { name: "Karl King", role: "Vice Team Lead", degree: "MEng Aerospace Engineering", year: "1st Year" },
     ],
   },
 ];
 
 function AboutPage() {
+  const renderTeam = ({ season, competition, image, members }) => (
+    <div className="team-section" key={`${season}-${competition}`}>
+      <h3>
+        Meet the Team {season} ({competition})
+      </h3>
+
+      {image && (
+        <div className="team-image-container">
+          <img
+            src={image}
+            alt={`The Unity Rise Team ${season} (${competition})`}
+            className="team-image"
+          />
+        </div>
+      )}
+
+      <div className="team-table-container">
+        <table className="team-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Role</th>
+              <th>Degree Program</th>
+              <th>Year</th>
+            </tr>
+          </thead>
+          <tbody>
+            {members.map((member) => (
+              <tr key={`${member.name}-${member.role}`}>
+                <td>{member.name}</td>
+                <td className="role-cell">{member.role}</td>
+                <td>{member.degree}</td>
+                <td>{member.year}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+
   return (
     <main className="about-page-container">
       <h2 className="about-page-title">About The Team</h2>
@@ -130,46 +173,11 @@ function AboutPage() {
         </p>
       </div>
 
-      {teamSeasons.map(({ season, competition, image, members }) => (
-        <div className="team-section" key={`${season}-${competition}`}>
-          <h3>
-            Meet the Team {season} ({competition})
-          </h3>
+      <div className="team-pair">
+        {teamSeasons.slice(0, 2).map(renderTeam)}
+      </div>
 
-          {image && (
-            <div className="team-image-container">
-              <img
-                src={image}
-                alt={`The Unity Rise Team ${season} (${competition})`}
-                className="team-image"
-              />
-            </div>
-          )}
-
-          <div className="team-table-container">
-            <table className="team-table">
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Role</th>
-                  <th>Degree Program</th>
-                  <th>Year</th>
-                </tr>
-              </thead>
-              <tbody>
-                {members.map((member) => (
-                  <tr key={`${member.name}-${member.role}`}>
-                    <td>{member.name}</td>
-                    <td className="role-cell">{member.role}</td>
-                    <td>{member.degree}</td>
-                    <td>{member.year}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      ))}
+      {teamSeasons.slice(2).map(renderTeam)}
     </main>
   );
 }

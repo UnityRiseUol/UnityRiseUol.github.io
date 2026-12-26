@@ -1,28 +1,32 @@
 import { useState, useEffect, useRef } from 'react';
 import './Projects.css';
+import PcbViewer from './PcbViewer';
 
 function Projects() {
   const projects = [
     {
-      name: 'LIFTSv1',
-      description: 'First-generation custom avionics system LIFTSv1 (LASER Integrated Flight Tracking System) for the PULSAR launch vehicle. Based on a Raspberry Pi Zero 2W, it integrates a suite of sensors to provide autonomous flight state detection, live telemetry and redundant data logging.',
+      name: 'LABSv1 Airbrakes',
+      description: 'Our first dedicated airbrakes control board for the PH-27 Launch Vehicle. LABSv1 (LASER Airbrakes Board System) is a single, compact PCB built around an STM32 microcontroller that processes incoming data over CAN bus and controls airbrake deployment during flight through servo deployment.',
       highlights: [
-        'Autonomous Flight Logic',
-        'Live Telemetry via NRF24L01',
-        'Multi-Sensor Integration (IMU, GPS, Altimeter)',
-        'Onboard Video & Data Logging',
-        'Python-based with pigpio'
+        'Compact Single-Board SMD Design',
+        'STM32G0 Deployment Control',
+        'CAN Bus Interface (ISO1044BD)',
+        'PWM Servo Output',
+        'Onboard 3.3V LDO Regulator',
+        'SWD, SWO & UART Debugging'
       ],
-      status: 'PULSAR',
-      images: ['/image-1.png', '/image-2.png', '/image-3.png', '/image-4.png'],
+      status: 'PH-27',
+      statusColor: 'green',
+      images: ['LABS_3D.png','LABS_Front.png', 'LABS_Back.png'],
+      pcbViewerSrc: 'https://personal-viewer.365.altium.com/client/index.html?feature=embed&source=D23406BD-401A-42AF-95C7-9FE4170E2D8A&activeView=PCB',
       techStack: {
-        software: ['Python 3', 'Linux (Raspberry Pi OS)', 'Bash', 'pigpio', 'libcamera', 'Git'],
-        hardware: ['Raspberry Pi Zero 2W', 'MIKROE-1836 (NRF24L01)', 'MPU6050 (IMU)', 'H3LIS331 (High-G Accel)', 'BMP390 (Altimeter)', 'Ultimate GPS Breakout']
+        software: ['Altium Designer', 'Altium 365', 'STM32 (SWD / ST-Link)', 'Git'],
+        hardware: ['STM32G0B1CET6', 'ISO1044BD (CAN Transceiver)', 'AP2127K-3.3 (LDO)', 'B0305S-1WR3 (Isolated DC-DC)', '74HCT1G125 (Level Shifter)', 'WS2812B (RGB LED)']
       }
     },
     {
       name: 'LIFTSv2',
-      description: 'A complete redesign of our LIFTSv1 flight computer for the PL-26 vehicle, built on an ESP32-S3 MCU. This advanced avionics suite features a real-time operating system (FreeRTOS) for robust, multi-core performance and introduces LoRa for long-range telemetry.',
+      description: 'A complete redesign of our LIFTSv1 (LASER Integrated Flight Tracking System) flight computer for the PL-26 vehicle, built on an ESP32-S3 MCU. This advanced avionics suite features a real-time operating system (FreeRTOS) for robust, multi-core performance and introduces LoRa for long-range telemetry.',
       highlights: [
         'ESP32-S3 based Flight Computer',
         'FreeRTOS for Real-Time Task Management',
@@ -71,7 +75,24 @@ function Projects() {
         software: ['Python', 'PySide6 (Qt)', 'PyQtGraph', 'Matplotlib', 'Leaflet.js', 'OpenCV (cv2)', 'Git', 'Linux', 'Windows', 'MacOS'],
         hardware: ['Laptop']
       }
-    }
+    },
+    {
+      name: 'LIFTSv1',
+      description: 'First-generation custom avionics system LIFTSv1 for the PULSAR launch vehicle. Based on a Raspberry Pi Zero 2W, it integrates a suite of sensors to provide autonomous flight state detection, live telemetry and redundant data logging.',
+      highlights: [
+        'Autonomous Flight Logic',
+        'Live Telemetry via NRF24L01',
+        'Multi-Sensor Integration (IMU, GPS, Altimeter)',
+        'Onboard Video & Data Logging',
+        'Python-based with pigpio'
+      ],
+      status: 'PULSAR',
+      images: ['/image-1.png', '/image-2.png', '/image-3.png', '/image-4.png'],
+      techStack: {
+        software: ['Python 3', 'Linux (Raspberry Pi OS)', 'Bash', 'pigpio', 'libcamera', 'Git'],
+        hardware: ['Raspberry Pi Zero 2W', 'MIKROE-1836 (NRF24L01)', 'MPU6050 (IMU)', 'H3LIS331 (High-G Accel)', 'BMP390 (Altimeter)', 'Ultimate GPS Breakout']
+      }
+    },
   ];
 
   const [selectedProject, setSelectedProject] = useState(null);
@@ -146,7 +167,7 @@ function Projects() {
               <div className="project-card-content">
                 <div className="project-header">
                   <h3>{project.name}</h3>
-                  <span className="project-status">{project.status}</span>
+                  <span className={`project-status${project.statusColor ? ' status-' + project.statusColor : ''}`}>{project.status}</span>
                 </div>
                 <p className="project-description">{project.description}</p>
                 <div className="project-highlights">
@@ -179,7 +200,7 @@ function Projects() {
         </div>
 
         {selectedProject && (
-          <div className="modal-overlay" onClick={closeModal}>
+          <div className="modal-overlay" onClick={closeModal} style={lightbox.isOpen ? { visibility: 'hidden' } : undefined}>
             <div
               className="modal"
               role="dialog"
@@ -191,7 +212,7 @@ function Projects() {
             >
               <button className="modal-close" onClick={closeModal} aria-label="Close">×</button>
               <h3 id="modalTitle">{selectedProject.name}</h3>
-              <p className="modal-status">{selectedProject.status}</p>
+              <p className={`modal-status${selectedProject.statusColor ? ' status-' + selectedProject.statusColor : ''}`}>{selectedProject.status}</p>
               <p className="modal-description">{selectedProject.description}</p>
               
               <h4>Highlights</h4>
@@ -219,6 +240,13 @@ function Projects() {
                     </div>
                   </div>
                 </div>
+              )}
+
+              {selectedProject.pcbViewerSrc && (
+                <>
+                  <h4>PCB Design</h4>
+                  <PcbViewer src={selectedProject.pcbViewerSrc} title={`${selectedProject.name} PCB viewer`} />
+                </>
               )}
 
               {selectedProject.images.length > 0 && (
