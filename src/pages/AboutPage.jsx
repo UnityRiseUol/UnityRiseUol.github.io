@@ -28,6 +28,16 @@ const teamSeasons = [
     competition: "NRC",
     image: null,
     members: [
+      { name: "Filip Kaczmarski", role: "Team Lead", degree: "MEng Aerospace Engineering with Pilot Studies", year: "TBC" },
+      { name: "Aiden Smith", role: "Vice Team Lead", degree: "MEng Aerospace Engineering", year: "TBC" },
+      { name: "Joanne Sam", role: "Launch Vehicle Lead", degree: "BEng Aerospace Engineering", year: "TBC" },
+      { name: "Lily Whitfield", role: "CAD Lead", degree: "MEng Aerospace Engineering with Pilot Studies", year: "TBC" },
+      { name: "Jac Owen", role: "Avionics Lead", degree: "BEng Aerospace Engineering", year: "TBC" },
+      { name: "Kaamini Manimaran", role: "Flight Computer Lead", degree: "BEng Mechatronics & Robotics Engineering", year: "TBC" },
+      { name: "Ruijie Wang", role: "Avionics Engineer", degree: "BEng Electrical & Electronic Engineering", year: "TBC" },
+      { name: "Jiayin Song", role: "Avionics Engineer", degree: "BEng Computer Science & Electrical and Electronic Engineering", year: "TBC" },
+      { name: "Jacob Burke", role: "Aerospace Engineer", degree: "BEng Aerospace Engineering", year: "TBC" },
+      { name: "Ellen Hayes", role: "Aerospace Engineer", degree: "MEng Aerospace Engineering", year: "TBC" },
     ],
   },
   {

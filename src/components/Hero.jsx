@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import './Hero.css';
 
 const machXLaunchDate = new Date('2027-07-01T00:00:00');
-const nextLaunchDate = new Date('2027-06-17T00:00:00');
+const nextLaunchDate = new Date('2027-06-21T23:59:00');
 
 function getTimeRemaining(targetDate) {
   const total = targetDate.getTime() - Date.now();
@@ -72,7 +72,7 @@ function Hero() {
             )}
           </div>
 
-          <div className="hero-countdown" aria-label="Countdown to our next launch on 17 June 2027">
+          <div className="hero-countdown" aria-label="Countdown to our next launch on 21 June 2027">
             <p className="hero-countdown-label">NRC Next Launch T-Minus:</p>
             {nextLaunchTime ? (
               <div className="countdown-grid">
@@ -94,7 +94,7 @@ function Hero() {
                 </div>
               </div>
             ) : (
-              <p className="countdown-live">Launch day is here — see you on 17 June 2027.</p>
+              <p className="countdown-live">Launch day is here — see you on 21 June 2027.</p>
             )}
           </div>
 
